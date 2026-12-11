@@ -92,10 +92,14 @@ export function setOf(values = []) {
   return new RegoSet(items);
 }
 
-/** The object of `pairs` ([key, value] each); of two equal keys the later pair's value stands. */
+/** The object of `pairs` ([key, value] each); of two equal keys the first key's spelling stands with the later pair's value. */
 export function objectOf(pairs = []) {
   const entries = new Map();
-  for (const [k, v] of pairs) entries.set(keyOf(k), Object.freeze([k, v]));
+  for (const [k, v] of pairs) {
+    const key = keyOf(k);
+    const prev = entries.get(key);
+    entries.set(key, Object.freeze([prev === undefined ? k : prev[0], v]));
+  }
   return new RegoObject(entries);
 }
 
